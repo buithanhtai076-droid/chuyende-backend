@@ -1,0 +1,70 @@
+<app-navbar
+  [cartCount]="cartCount"
+  [isLoggedIn]="isLoggedIn"
+  [isAdmin]="isAdmin"
+  (logoutClicked)="handleLogout()"
+></app-navbar>
+
+<section class="cart">
+  <div class="cart-header">
+    <div>
+      <p class="eyebrow">Gio hang</p>
+      <h1>Don hang cua ban</h1>
+      <p class="lead">Danh sach san pham ban da them vao gio.</p>
+    </div>
+    <div class="links">
+      <a routerLink="/products" class="link">Tiep tuc mua sam</a>
+    </div>
+  </div>
+
+  @if (checkoutMessage) {
+    <div class="thanks">{{ checkoutMessage }}</div>
+  }
+
+  @if (items.length > 0) {
+    <div class="cart-table">
+      <div class="table-head">
+        <span>San pham</span>
+        <span>Gia</span>
+        <span>So luong</span>
+        <span>Tam tinh</span>
+      </div>
+
+      @for (item of items; track item.id) {
+        <div class="table-row">
+          <div class="product-cell">
+            <img [src]="item.image" [alt]="item.title" />
+            <div>
+              <p class="title">{{ item.title }}</p>
+              <p class="author">{{ item.author }}</p>
+            </div>
+          </div>
+          <div class="price-cell">{{ formatVND(item.price) }}</div>
+          <div class="qty-cell qty-controls">
+            <button type="button" (click)="decrease(item)">-</button>
+            <span>{{ item.qty }}</span>
+            <button type="button" (click)="increase(item)">+</button>
+          </div>
+          <div class="total-cell">{{ formatVND(lineTotal(item)) }}</div>
+        </div>
+      }
+    </div>
+
+    <div class="summary">
+      <div class="line">
+        <span>Tam tinh</span>
+        <span>{{ formatVND(cartTotal()) }}</span>
+      </div>
+      <div class="line total">
+        <span>Tong cong</span>
+        <span>{{ formatVND(cartTotal()) }}</span>
+      </div>
+      <div class="actions">
+        <a routerLink="/contact" class="btn ghost">Lien he</a>
+        <button class="btn primary" type="button" (click)="checkout()">Thanh toan</button>
+      </div>
+    </div>
+  } @else if (!checkoutMessage) {
+    <div class="thanks">Gio hang trong.</div>
+  }
+</section>

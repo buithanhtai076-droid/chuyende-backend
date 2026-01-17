@@ -1,0 +1,340 @@
+﻿/* ====== RESET + PAGE (giữ y hệt HOME) ====== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.page {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #f0f4f8 100%);
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+/* ========== NAVBAR (Y HỆT HOME) ========== */
+.navbar {
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.logo-icon {
+  font-size: 32px;
+}
+
+.brand-name {
+  color: #4f46e5;
+}
+
+.nav-menu {
+  display: flex;
+  list-style: none;
+  gap: 30px;
+  flex: 1;
+  margin-left: 40px;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: #6b7280;
+  font-weight: 500;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #4f46e5;
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #4f46e5;
+  border-radius: 2px;
+}
+
+.nav-icons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.search-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-nav {
+  width: 280px;
+  padding: 10px 40px 10px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.search-input-nav:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.search-icon-nav {
+  position: absolute;
+  right: 14px;
+  font-size: 18px;
+  color: #9ca3af;
+}
+
+/* cart-icon bạn đang dùng button -> thêm reset để giống icon */
+.cart-icon {
+  position: relative;
+  cursor: pointer;
+  font-size: 24px;
+  transition: transform 0.2s ease;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+  line-height: 1;
+}
+
+.cart-icon:hover {
+  transform: scale(1.1);
+}
+
+.user-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 20px;
+  text-decoration: none;
+  background: #f3f4f6;
+  color: #1f2937;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.user-icon:hover {
+  background: #e5e7eb;
+  transform: translateY(-1px);
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #f97316;
+  color: white;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ====== LOGIN (từ bạn + chỉnh để không bị sticky navbar ảnh hưởng) ====== */
+.auth-page {
+  min-height: calc(100vh - 70px); /* chừa đúng chiều cao navbar */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  padding: 32px;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+}
+
+.auth-card h1 {
+  font-size: 28px;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.subtitle {
+  margin-bottom: 24px;
+  color: #6b7280;
+}
+
+.notice {
+  margin: -10px 0 20px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 13px;
+}
+
+.notice a {
+  color: #4f46e5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.notice a:hover {
+  text-decoration: underline;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 16px;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.account-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.primary {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: white;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.primary:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(79, 70, 229, 0.3);
+}
+
+.switch {
+  margin-top: 18px;
+  color: #6b7280;
+}
+
+.switch a {
+  color: #4f46e5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
+/* ========== RESPONSIVE (giữ đúng navbar responsive bạn gửi) ========== */
+@media (max-width: 1200px) {
+  .search-input-nav {
+    width: 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-menu {
+    display: none;
+  }
+
+  .search-input-nav {
+    width: 160px;
+    padding: 8px 32px 8px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-container {
+    padding: 0 12px;
+    height: 60px;
+  }
+
+  .nav-logo {
+    font-size: 18px;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    font-size: 24px;
+  }
+
+  .nav-icons {
+    gap: 12px;
+  }
+
+  .search-input-nav {
+    display: none;
+  }
+
+  /* navbar nhỏ hơn thì auth-page chừa đúng chiều cao */
+  .auth-page {
+    min-height: calc(100vh - 60px);
+  }
+}

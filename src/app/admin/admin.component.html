@@ -1,0 +1,106 @@
+<div class="admin-page">
+  <div class="header">
+    <h1>Admin - Quan ly san pham</h1>
+    <a class="back-btn" routerLink="/">← Quay lại trang chủ</a>
+  </div>
+
+  <section class="form-section">
+    <h2>Them san pham</h2>
+    <div class="form-grid">
+      <label>
+        Ten sach
+        <input type="text" [(ngModel)]="form.title" placeholder="Tieu de" />
+      </label>
+      <label>
+        Tac gia
+        <input type="text" [(ngModel)]="form.author" placeholder="Tac gia" />
+      </label>
+      <label>
+        Gia (VND)
+        <input type="number" [(ngModel)]="form.price" min="0" />
+      </label>
+      <label>
+        Gia cu (tuy chon)
+        <input type="number" [(ngModel)]="form.oldPrice" min="0" />
+      </label>
+      <label>
+        Rating
+        <input type="number" [(ngModel)]="form.rating" min="0" max="5" step="0.1" />
+      </label>
+      <label>
+        So danh gia
+        <input type="number" [(ngModel)]="form.reviews" min="0" />
+      </label>
+      <label>
+        Danh muc
+        <input type="text" [(ngModel)]="form.category" placeholder="VD: Van hoc" />
+      </label>
+      <label>
+        Badge
+        <select [(ngModel)]="form.badge">
+          <option [ngValue]="undefined">None</option>
+          <option value="Hot">Hot</option>
+          <option value="New">New</option>
+          <option value="Sale">Sale</option>
+        </select>
+      </label>
+      <label class="full">
+        Link anh
+        <input type="text" [(ngModel)]="form.image" placeholder="https://..." />
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="button" (click)="addOrUpdateProduct()" [disabled]="isSaving">
+        {{ editingId ? 'Cap nhat' : 'Luu' }}
+      </button>
+      <button *ngIf="editingId" type="button" class="secondary" (click)="cancelEdit()" [disabled]="isSaving">
+        Huy
+      </button>
+      <span class="status" *ngIf="isSaving">Dang ghi vao database...</span>
+      <span class="error" *ngIf="showFormError()">Vui long nhap ten, tac gia, danh muc va gia > 0</span>
+      <span class="error" *ngIf="serverError">{{ serverError }}</span>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <h2>Danh sach san pham</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ten</th>
+          <th>Tac gia</th>
+          <th>Gia</th>
+          <th>Danh muc</th>
+          <th>Badge</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of products(); track p.id) {
+          <tr>
+            <td>{{ p.id }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.author }}</td>
+          <td>{{ p.price | number }}</td>
+          <td>{{ p.category }}</td>
+          <td>{{ p.badge || '-' }}</td>
+          <td>
+            <div class="actions">
+              <button type="button" class="edit" (click)="startEdit(p)">Sua</button>
+              <button
+                type="button"
+                class="delete"
+                [disabled]="deletingId === p.id"
+                (click)="deleteProduct(p.id)"
+              >
+                {{ deletingId === p.id ? 'Dang xoa...' : 'Xoa' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  </section>
+</div>

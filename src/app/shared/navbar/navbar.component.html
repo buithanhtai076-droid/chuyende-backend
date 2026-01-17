@@ -1,0 +1,49 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-logo" routerLink="/" style="cursor: pointer;">
+      <span class="logo-icon" aria-hidden="true">&#128218;</span>
+      <span class="brand-name">BookStore</span>
+    </div>
+
+    <ul class="nav-menu">
+      <li>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="nav-link"
+        >
+          Trang chu
+        </a>
+      </li>
+      <li><a routerLink="/products" routerLinkActive="active" class="nav-link">San pham</a></li>
+      <li><a routerLink="/contact" routerLinkActive="active" class="nav-link">Lien he</a></li>
+      @if (isAdmin) {
+        <li><a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Dashboard</a></li>
+      }
+    </ul>
+
+    <div class="nav-icons">
+      <div class="search-nav">
+        <input
+          type="text"
+          [ngModel]="search"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="Tim sach..."
+          class="search-input-nav"
+        />
+        <span class="search-icon-nav" aria-hidden="true">&#128269;</span>
+      </div>
+
+      <a class="user-icon" *ngIf="!isLoggedIn" routerLink="/login" aria-label="Dang nhap">&#128100;</a>
+      <button class="user-icon logout-btn" *ngIf="isLoggedIn" type="button" (click)="logout()" aria-label="Dang xuat">
+        Dang xuat
+      </button>
+
+      <button class="cart-icon" type="button" (click)="goToCart()" aria-label="Gio hang">
+        <span class="cart-emoji" aria-hidden="true">&#128722;</span>
+        <span class="cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      </button>
+    </div>
+  </div>
+</nav>

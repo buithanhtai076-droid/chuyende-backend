@@ -1,0 +1,179 @@
+.cart {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6366f1;
+  font-weight: 700;
+  font-size: 0.75rem;
+  margin: 0 0 6px;
+}
+
+.cart-header h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  color: #111827;
+}
+
+.lead {
+  margin: 0;
+  color: #4b5563;
+}
+
+.links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.link {
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.cart-table {
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.table-head,
+.table-row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr 0.4fr 0.6fr;
+  padding: 14px 16px;
+  align-items: center;
+}
+
+.table-head {
+  background: #f9fafb;
+  font-weight: 700;
+  color: #374151;
+}
+
+.table-row:not(:last-child) {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.product-cell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.product-cell img {
+  width: 64px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f3f4f6;
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
+  color: #111827;
+}
+
+.author {
+  margin: 2px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.price-cell,
+.qty-cell,
+.total-cell {
+  font-weight: 700;
+  color: #111827;
+}
+
+.summary {
+  margin-top: 20px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  color: #4b5563;
+}
+
+.line.total {
+  font-weight: 800;
+  color: #111827;
+  font-size: 1.1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn.primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.btn.primary:hover {
+  background: #4338ca;
+}
+
+.btn.ghost {
+  background: white;
+  color: #4f46e5;
+  border-color: #4f46e5;
+}
+
+.btn.ghost:hover {
+  background: #eef2ff;
+}
+
+@media (max-width: 720px) {
+  .table-head,
+  .table-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .price-cell,
+  .qty-cell,
+  .total-cell {
+    color: #4b5563;
+    font-weight: 600;
+  }
+}

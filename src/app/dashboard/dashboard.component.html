@@ -1,0 +1,186 @@
+<div class="dashboard-page">
+  <app-navbar
+    [search]="search"
+    (searchChange)="search = $event"
+    [cartCount]="cartCount"
+    [isLoggedIn]="isLoggedIn"
+    [isAdmin]="isAdmin"
+    (logoutClicked)="handleLogout()"
+  ></app-navbar>
+
+  <div class="dashboard-content">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Toan canh cua hang</h1>
+        <p class="muted">Ban tin nhanh ve hieu suat duoc tao tu danh sach san pham co san.</p>
+        <div class="status-row">
+          <span class="status-dot"></span>
+          <span>Cap nhat luc {{ lastUpdated | date: 'shortTime' }}</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <a routerLink="/admin" class="ghost-btn">Quan ly san pham</a>
+        <a routerLink="/products" class="primary-btn">Xem cua hang</a>
+      </div>
+    </header>
+
+    <section class="stat-grid">
+      @for (card of statCards; track card.label) {
+        <div
+          class="stat-card"
+          [class.accent-indigo]="card.accent === 'indigo'"
+          [class.accent-orange]="card.accent === 'orange'"
+          [class.accent-teal]="card.accent === 'teal'"
+          [class.accent-slate]="card.accent === 'slate'"
+        >
+          <div class="stat-label">{{ card.label }}</div>
+          <div class="stat-value">{{ card.value }}</div>
+          @if (card.desc) {
+            <div class="stat-desc">{{ card.desc }}</div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="main-grid">
+      <div class="card chart-card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Du lieu 6 thang</p>
+            <h3>Doanh thu uoc tinh</h3>
+          </div>
+          <span class="chip chip-good">On track</span>
+        </div>
+        <div class="bar-chart">
+          @for (point of trendData; track point.label) {
+            <div class="bar">
+              <div class="bar-fill" [style.height]="getTrendHeight(point.value)"></div>
+              <span class="bar-label">{{ point.label }}</span>
+              <span class="bar-value">{{ formatNumber(point.value) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card category-card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Danh muc</p>
+            <h3>Top danh muc pho bien</h3>
+          </div>
+          <span class="chip chip-neutral">{{ categoryStats.length }} danh muc</span>
+        </div>
+        <div class="category-list">
+          @for (cat of categoryStats; track cat.label) {
+            <div class="category-row">
+              <div class="category-meta">
+                <span class="category-dot"></span>
+                <span class="category-name">{{ cat.label }}</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" [style.width]="getCategoryWidth(cat.count)"></div>
+              </div>
+              <span class="category-count">{{ cat.count }}</span>
+            </div>
+          }
+          @if (!categoryStats.length) {
+            <p class="muted">Chua co du lieu danh muc.</p>
+          }
+        </div>
+      </div>
+
+      <div class="card insight-card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Thong tin nhanh</p>
+            <h3>Insight</h3>
+          </div>
+        </div>
+        <div class="insight-list">
+          @for (item of insights; track item.title) {
+            <div class="insight">
+              <div class="insight-title">
+                <span
+                  class="pill"
+                  [class.pill-good]="item.tone === 'good'"
+                  [class.pill-warn]="item.tone === 'warn'"
+                ></span>
+                <span>{{ item.title }}</span>
+              </div>
+              <p class="insight-detail">{{ item.detail }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="table-grid">
+      <div class="card top-card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Danh sach noi bat</p>
+            <h3>Top rating</h3>
+          </div>
+          <a routerLink="/products" class="link">Xem tat ca</a>
+        </div>
+        <div class="top-list">
+          @for (book of topProducts; track book.id) {
+            <div class="top-row">
+              <div class="top-info">
+                <div class="avatar">{{ book.title ? book.title.charAt(0) : '?' }}</div>
+                <div>
+                  <div class="title">{{ book.title }}</div>
+                  <div class="subtitle">
+                    {{ book.category }} · {{ formatCurrency(book.price) }}
+                  </div>
+                </div>
+              </div>
+              <div class="top-meta">
+                <span class="rating">{{ book.rating.toFixed(1) }}</span>
+                @if (book.badge) {
+                  <span class="tag">{{ book.badge }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (!topProducts.length) {
+            <p class="muted">Chua co san pham du lieu.</p>
+          }
+        </div>
+      </div>
+
+      <div class="card activity-card">
+        <div class="card-header">
+          <div>
+            <p class="eyebrow">Trang thai</p>
+            <h3>Ban tin nhanh</h3>
+          </div>
+        </div>
+        <ul class="activity-list">
+          <li>
+            <span class="bullet bullet-green"></span>
+            <div>
+              <p class="activity-title">Cap nhat {{ statCards[0]?.value || '0' }} dau sach</p>
+              <p class="activity-detail">Tu dong dong bo tu ProductService</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet bullet-orange"></span>
+            <div>
+              <p class="activity-title">{{ statCards[2]?.value || 0 }} san pham dang giam gia</p>
+              <p class="activity-detail">Nen dat banner marketing cho nhom nay</p>
+            </div>
+          </li>
+          <li>
+            <span class="bullet bullet-indigo"></span>
+            <div>
+              <p class="activity-title">Danh muc dan dau: {{ categoryStats[0]?.label || 'Dang cap nhat' }}</p>
+              <p class="activity-detail">Uu tien bo sung noi dung cho nhom nay</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
