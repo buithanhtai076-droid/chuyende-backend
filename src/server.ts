@@ -8,6 +8,7 @@ import express from 'express';
 import type { Collection } from 'mongodb';
 import { MongoClient } from 'mongodb';
 import { join } from 'node:path';
+import { readdir } from 'node:fs/promises';
 import type { Book } from './app/data/books';
 import { BOOKS } from './app/data/books';
 
@@ -17,11 +18,32 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const mongoUri = process.env['MONGODB_URI'] ?? 'mongodb://localhost:27017';
 const mongoDbName = process.env['MONGODB_DB'] ?? 'cdphp';
 const mongoCollectionName = process.env['MONGODB_COLLECTION'] ?? 'products';
+const publicDir = join(import.meta.dirname, '../public');
+const publicImagesDir = join(import.meta.dirname, '../public/images');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 app.use(express.json());
+
+// Serve static assets from /public (favicon, etc.)
+app.use(
+  express.static(publicDir, {
+    maxAge: '1y',
+    index: false,
+    redirect: false,
+  }),
+);
+
+// Serve images from /public/images so /images/.. URLs work in SSR
+app.use(
+  '/images',
+  express.static(publicImagesDir, {
+    maxAge: '1y',
+    index: false,
+    redirect: false,
+  }),
+);
 
 app.use((req, res, next): void => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -32,6 +54,17 @@ app.use((req, res, next): void => {
     return;
   }
   next();
+});
+
+app.get('/api/images', async (_req, res) => {
+  try {
+    const files = await readdir(publicImagesDir);
+    const images = files.filter((f) => /\.(png|jpe?g|webp|gif|svg)$/i.test(f));
+    return res.json(images.map((f) => `/images/${f}`));
+  } catch (error) {
+    console.error('Khong doc duoc thu muc images', error);
+    return res.status(500).json([]);
+  }
 });
 
 function normalizeBadge(badge: unknown): ProductRecord['badge'] | undefined {
@@ -58,6 +91,7 @@ function normalizePayload(body: unknown): Omit<ProductRecord, 'id'> {
     author: String(data['author'] ?? '').trim(),
     category: String(data['category'] ?? '').trim(),
     image: String(data['image'] ?? '').trim(),
+    description: String(data['description'] ?? '').trim(),
     price: Number.isFinite(price) ? price : 0,
     oldPrice: Number.isFinite(oldPrice as number) ? (oldPrice as number) : undefined,
     rating: Number.isFinite(rating) ? Math.max(0, Math.min(5, rating)) : 0,
@@ -68,10 +102,10 @@ function normalizePayload(body: unknown): Omit<ProductRecord, 'id'> {
 }
 
 function validateProduct(product: Omit<ProductRecord, 'id'>): string | null {
-  if (!product.title) return 'Vui long nhap ten sach';
-  if (!product.author) return 'Vui long nhap tac gia';
-  if (!product.category) return 'Vui long nhap danh muc';
-  if (!product.price || product.price <= 0) return 'Gia phai lon hon 0';
+  if (!product.title) return 'Vui lòng nhập tên sách';
+  if (!product.author) return 'Vui lòng nhập tác giả';
+  if (!product.category) return 'Vui lòng nhập danh mục';
+  if (!product.price || product.price <= 0) return 'Giá phải lớn hơn 0';
   return null;
 }
 
@@ -117,27 +151,27 @@ app.get('/api/products', async (_req, res) => {
     const list = await collection.find({}, { projection: { _id: 0 } }).toArray();
     return res.json(list);
   } catch (error) {
-    console.error('Khong the doc du lieu tu MongoDB', error);
-    return res.status(500).json({ message: 'Khong the doc du lieu tu MongoDB' });
+    console.error('Không thể đọc dữ liệu từ MongoDB', error);
+    return res.status(500).json({ message: 'Không thể đọc dữ liệu từ MongoDB' });
   }
 });
 
 app.get('/api/products/:id', async (req, res) => {
   const id = Number(req.params['id']);
   if (!Number.isFinite(id)) {
-    return res.status(400).json({ message: 'ID khong hop le' });
+    return res.status(400).json({ message: 'ID không hợp lệ' });
   }
 
   try {
     const collection = await getProductsCollection();
     const found = await collection.findOne({ id }, { projection: { _id: 0 } });
     if (!found) {
-      return res.status(404).json({ message: 'Khong tim thay san pham' });
+      return res.status(404).json({ message: 'Không tìm thấy sản phẩm' });
     }
     return res.json(found);
   } catch (error) {
-    console.error('Khong the doc san pham tu MongoDB', error);
-    return res.status(500).json({ message: 'Khong the doc du lieu tu MongoDB' });
+    console.error('Không thể đọc sản phẩm từ MongoDB', error);
+    return res.status(500).json({ message: 'Không thể đọc dữ liệu từ MongoDB' });
   }
 });
 
@@ -154,22 +188,22 @@ app.post('/api/products', async (req, res) => {
     await collection.insertOne(created);
     return res.status(201).json(created);
   } catch (error) {
-    console.error('Khong the them san pham', error);
-    return res.status(500).json({ message: 'Khong the them san pham' });
+    console.error('Không thể thêm sản phẩm', error);
+    return res.status(500).json({ message: 'Không thể thêm sản phẩm' });
   }
 });
 
 app.put('/api/products/:id', async (req, res) => {
   const id = Number(req.params['id']);
   if (!Number.isFinite(id)) {
-    return res.status(400).json({ message: 'ID khong hop le' });
+    return res.status(400).json({ message: 'ID không hợp lệ' });
   }
 
   try {
     const collection = await getProductsCollection();
     const existing = await collection.findOne({ id });
     if (!existing) {
-      return res.status(404).json({ message: 'Khong tim thay san pham' });
+      return res.status(404).json({ message: 'Không tìm thấy sản phẩm' });
     }
 
     const payload = normalizePayload({ ...existing, ...req.body });
@@ -184,28 +218,28 @@ app.put('/api/products/:id', async (req, res) => {
 
     return res.json(saved ?? updated);
   } catch (error) {
-    console.error('Khong the cap nhat san pham', error);
-    return res.status(500).json({ message: 'Khong the cap nhat san pham' });
+    console.error('Không thể cập nhật sản phẩm', error);
+    return res.status(500).json({ message: 'Không thể cập nhật sản phẩm' });
   }
 });
 
 app.delete('/api/products/:id', async (req, res) => {
   const id = Number(req.params['id']);
   if (!Number.isFinite(id)) {
-    return res.status(400).json({ message: 'ID khong hop le' });
+    return res.status(400).json({ message: 'ID không hợp lệ' });
   }
 
   try {
     const collection = await getProductsCollection();
     const deleted = await collection.deleteOne({ id });
     if (!deleted.deletedCount) {
-      return res.status(404).json({ message: 'Khong tim thay san pham' });
+      return res.status(404).json({ message: 'Không tìm thấy sản phẩm' });
     }
 
     return res.status(204).end();
   } catch (error) {
-    console.error('Khong the xoa san pham', error);
-    return res.status(500).json({ message: 'Khong the xoa san pham' });
+    console.error('Không thể xoá sản phẩm', error);
+    return res.status(500).json({ message: 'Không thể xoá sản phẩm' });
   }
 });
 

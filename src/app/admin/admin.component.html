@@ -1,26 +1,26 @@
 <div class="admin-page">
   <div class="header">
-    <h1>Admin - Quan ly san pham</h1>
+    <h1>Admin - Quản lý sản phẩm</h1>
     <a class="back-btn" routerLink="/">← Quay lại trang chủ</a>
   </div>
 
   <section class="form-section">
-    <h2>Them san pham</h2>
+    <h2>Thêm sản phẩm</h2>
     <div class="form-grid">
       <label>
-        Ten sach
-        <input type="text" [(ngModel)]="form.title" placeholder="Tieu de" />
+        Tên sách
+        <input type="text" [(ngModel)]="form.title" placeholder="Tiêu đề" />
       </label>
       <label>
-        Tac gia
-        <input type="text" [(ngModel)]="form.author" placeholder="Tac gia" />
+        Tác giả
+        <input type="text" [(ngModel)]="form.author" placeholder="Tác giả" />
       </label>
       <label>
-        Gia (VND)
+        Giá (VND)
         <input type="number" [(ngModel)]="form.price" min="0" />
       </label>
       <label>
-        Gia cu (tuy chon)
+        Giá cũ (tùy chọn)
         <input type="number" [(ngModel)]="form.oldPrice" min="0" />
       </label>
       <label>
@@ -28,12 +28,12 @@
         <input type="number" [(ngModel)]="form.rating" min="0" max="5" step="0.1" />
       </label>
       <label>
-        So danh gia
+        Số đánh giá
         <input type="number" [(ngModel)]="form.reviews" min="0" />
       </label>
       <label>
-        Danh muc
-        <input type="text" [(ngModel)]="form.category" placeholder="VD: Van hoc" />
+        Danh mục
+        <input type="text" [(ngModel)]="form.category" placeholder="VD: Văn học" />
       </label>
       <label>
         Badge
@@ -45,33 +45,50 @@
         </select>
       </label>
       <label class="full">
-        Link anh
-        <input type="text" [(ngModel)]="form.image" placeholder="https://..." />
+        Mô tả chi tiết
+        <textarea rows="4" [(ngModel)]="form.description" placeholder="Mô tả ngắn gọn về sản phẩm"></textarea>
+      </label>
+      <label class="full">
+        <div class="label-row">
+          <span>Ảnh sản phẩm</span>
+        </div>
+
+        <div class="file-row">
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+          <span>{{ selectedFileName || 'Chưa chọn file' }}</span>
+        </div>
+
+        @if (previewUrl) {
+          <div class="preview">
+            <p>Ảnh xem trước:</p>
+            <img [src]="previewUrl" alt="Preview" />
+          </div>
+        }
       </label>
     </div>
     <div class="form-actions">
       <button type="button" (click)="addOrUpdateProduct()" [disabled]="isSaving">
-        {{ editingId ? 'Cap nhat' : 'Luu' }}
+        {{ editingId ? 'Cập nhật' : 'Lưu' }}
       </button>
       <button *ngIf="editingId" type="button" class="secondary" (click)="cancelEdit()" [disabled]="isSaving">
-        Huy
+        Hủy
       </button>
-      <span class="status" *ngIf="isSaving">Dang ghi vao database...</span>
-      <span class="error" *ngIf="showFormError()">Vui long nhap ten, tac gia, danh muc va gia > 0</span>
+      <span class="status" *ngIf="isSaving">Đang ghi vào database...</span>
+      <span class="error" *ngIf="showFormError()">Vui lòng nhập tên, tác giả, danh mục và giá > 0</span>
       <span class="error" *ngIf="serverError">{{ serverError }}</span>
     </div>
   </section>
 
   <section class="table-section">
-    <h2>Danh sach san pham</h2>
+    <h2>Danh sách sản phẩm</h2>
     <table>
       <thead>
         <tr>
           <th>ID</th>
-          <th>Ten</th>
-          <th>Tac gia</th>
-          <th>Gia</th>
-          <th>Danh muc</th>
+          <th>Tên</th>
+          <th>Tác giả</th>
+          <th>Giá</th>
+          <th>Danh mục</th>
           <th>Badge</th>
           <th></th>
         </tr>
@@ -87,14 +104,14 @@
           <td>{{ p.badge || '-' }}</td>
           <td>
             <div class="actions">
-              <button type="button" class="edit" (click)="startEdit(p)">Sua</button>
+              <button type="button" class="edit" (click)="startEdit(p)">Sửa</button>
               <button
                 type="button"
                 class="delete"
                 [disabled]="deletingId === p.id"
                 (click)="deleteProduct(p.id)"
               >
-                {{ deletingId === p.id ? 'Dang xoa...' : 'Xoa' }}
+                {{ deletingId === p.id ? 'Đang xoá...' : 'Xoá' }}
               </button>
             </div>
           </td>
@@ -104,3 +121,5 @@
   </table>
   </section>
 </div>
+
+<app-footer></app-footer>

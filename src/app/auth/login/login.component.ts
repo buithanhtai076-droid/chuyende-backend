@@ -3,24 +3,23 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
+import { FooterComponent } from '../../shared/footer/footer.component';
 import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, FormsModule, RouterLink, NavbarComponent, FooterComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
 })
 export class LoginComponent implements OnInit {
-  // login fields
   email = '';
   password = '';
   remember = false;
   isLoggedIn = false;
   isAdmin = false;
 
-  // navbar fields
   search = '';
   cartCount = 0;
 
@@ -41,21 +40,18 @@ export class LoginComponent implements OnInit {
     const trimmedPassword = this.password.trim();
 
     if (!trimmedEmail || !trimmedPassword) {
-      alert('Vui long nhap day du email va mat khau.');
+      alert('Vui lòng nhập đầy đủ email và mật khẩu.');
       return;
     }
 
-    const role = this.authService.validateCredentials(
-      trimmedEmail,
-      trimmedPassword,
-    );
+    const role = this.authService.validateCredentials(trimmedEmail, trimmedPassword);
 
     if (!role) {
-      alert('Email hoac mat khau khong dung.');
+      alert('Email hoặc mật khẩu không đúng.');
       return;
     }
 
-    alert('Dang nhap thanh cong.');
+    alert('Đăng nhập thành công.');
     this.authService.login(role);
     this.isLoggedIn = true;
     this.isAdmin = role === 'admin';

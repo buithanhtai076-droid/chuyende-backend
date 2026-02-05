@@ -178,7 +178,7 @@
   border-radius: 18px;
   overflow: hidden;
   min-height: 360px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: #0f172a;
 }
 
 .carousel-slide {
@@ -191,6 +191,9 @@
   opacity: 0;
   transform: translateX(40px);
   transition: all 0.7s ease;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .carousel-slide.active {
@@ -202,7 +205,12 @@
 .slide-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.15);
+  background: linear-gradient(
+    110deg,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0.2) 45%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
   z-index: 1;
 }
 

@@ -28,10 +28,10 @@
       </div>
 
       <div class="content">
-        <a routerLink="/products" class="back-link">Quay lai danh sach</a>
+        <a routerLink="/products" class="back-link">Quay lại danh sách</a>
         <p class="category">{{ book.category }}</p>
         <h1 class="title">{{ book.title }}</h1>
-        <p class="author">Tac gia: {{ book.author }}</p>
+        <p class="author">Tác giả: {{ book.author }}</p>
 
         <div class="price">
           <span class="current">{{ formatVND(book.price) }}</span>
@@ -42,16 +42,16 @@
 
         <div class="meta">
           <span class="rating">★ {{ book.rating }}</span>
-          <span class="reviews">({{ book.reviews }} danh gia)</span>
+          <span class="reviews">({{ book.reviews }} đánh giá)</span>
         </div>
 
         <p class="description">
-          Noi dung mo ta ngan gon cho sach. Ban co the bo sung chi tiet hoac trich doan khi co du lieu day du.
+          {{ book.description || 'Nội dung mô tả ngắn gọn cho sách. Bạn có thể bổ sung chi tiết hoặc trích đoạn khi có dữ liệu đầy đủ.' }}
         </p>
 
         <div class="actions">
           <button type="button" class="btn primary" (click)="addToCart()">Mua ngay</button>
-          <a routerLink="/products" class="btn secondary">Quay lai danh sach</a>
+          <a routerLink="/products" class="btn secondary">Quay lại danh sách</a>
         </div>
       </div>
     </div>
@@ -59,8 +59,10 @@
 } @else {
   <section class="not-found">
     <div class="card">
-      <p>Khong tim thay sach nay.</p>
-      <a routerLink="/products" class="btn secondary">Quay lai danh sach</a>
+      <p>Không tìm thấy sách này.</p>
+      <a routerLink="/products" class="btn secondary">Quay lại danh sách</a>
     </div>
   </section>
 }
+
+<app-footer></app-footer>

@@ -111,9 +111,11 @@
 
 .product-img {
   position: relative;
+  display: block;
   height: 220px;
   overflow: hidden;
   background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  text-decoration: none;
 }
 
 .product-img img {

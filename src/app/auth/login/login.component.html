@@ -8,13 +8,13 @@
 
   <div class="auth-page">
     <div class="auth-card">
-      <h1>Dang nhap</h1>
-      <p class="subtitle">Chao mung ban quay lai BookStore</p>
+      <h1>Đăng nhập</h1>
+      <p class="subtitle">Chào mừng bạn quay lại BookStore</p>
 
       <p class="notice">
-        Can tai khoan? Vui long
-        <a routerLink="/register">dang ky</a>
-        truoc khi dang nhap.
+        Cần tài khoản? Vui lòng
+        <a routerLink="/register">đăng ký</a>
+        trước khi đăng nhập.
       </p>
 
       <form (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
@@ -24,24 +24,26 @@
         </label>
 
         <label>
-          Mat khau
+          Mật khẩu
           <input type="password" name="password" [(ngModel)]="password" required placeholder="********" />
         </label>
 
         <label class="remember">
           <input type="checkbox" name="remember" [(ngModel)]="remember" />
-          Ghi nho dang nhap
+          Ghi nhớ đăng nhập
         </label>
 
         <button class="primary" type="submit">
-          Dang nhap
+          Đăng nhập
         </button>
       </form>
 
       <p class="switch">
-        Chua co tai khoan?
-        <a routerLink="/register">Dang ky</a>
+        Chưa có tài khoản?
+        <a routerLink="/register">Đăng ký</a>
       </p>
     </div>
   </div>
 </div>
+
+<app-footer></app-footer>

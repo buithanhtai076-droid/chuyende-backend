@@ -55,7 +55,8 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid #e5e7eb;
@@ -63,6 +64,77 @@ select {
 
 .full {
   grid-column: 1 / -1;
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ghost-btn.small {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ghost-btn.small:hover {
+  background: #e2e8f0;
+}
+
+.image-picker {
+  margin-top: 10px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 10px;
+  background: #f8fafc;
+}
+
+.picker-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: white;
+  cursor: pointer;
+}
+
+.thumb img {
+  width: 100%;
+  max-height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.thumb span {
+  font-size: 12px;
+  color: #334155;
+  word-break: break-all;
+}
+
+.thumb:hover {
+  border-color: #94a3b8;
 }
 
 .form-actions {

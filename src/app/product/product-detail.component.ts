@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NavbarComponent } from '../shared/navbar/navbar.component';
+import { FooterComponent } from '../shared/footer/footer.component';
 import { ProductService } from '../data/product.service';
 import { CartService } from '../data/cart.service';
 import type { Book } from '../data/books';
@@ -10,7 +11,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, NavbarComponent],
+  imports: [CommonModule, RouterModule, NavbarComponent, FooterComponent],
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.css'],
 })
@@ -47,7 +48,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
   }
 
   formatVND(value: number): string {
-    return value.toLocaleString('vi-VN') + ' đ';
+    return value.toLocaleString('vi-VN') + ' ₫';
   }
 
   calculateDiscount(price: number, oldPrice?: number): number {

@@ -5,6 +5,8 @@ import { Subscription } from 'rxjs';
 import type { Book } from '../data/books';
 import { ProductService } from '../data/product.service';
 import { NavbarComponent } from '../shared/navbar/navbar.component';
+import { FooterComponent } from '../shared/footer/footer.component';
+import { AuthService, type StoredUser } from '../auth/auth.service';
 
 type StatCard = {
   label: string;
@@ -20,7 +22,7 @@ type Insight = { title: string; detail: string; tone?: 'good' | 'warn' };
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, RouterLink, NavbarComponent, FooterComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
@@ -37,6 +39,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   insights: Insight[] = [];
 
   lastUpdated = new Date();
+  users: StoredUser[] = [];
 
   private products: Book[] = [];
   private readonly trendBase: TrendPoint[] = [
@@ -49,7 +52,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ];
   private sub?: Subscription;
 
-  constructor(private productService: ProductService) {}
+  constructor(private productService: ProductService, private authService: AuthService) {}
 
   ngOnInit(): void {
     this.isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
@@ -58,6 +61,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.products = list;
       this.refreshDerived();
     });
+    this.users = this.authService.getUsers();
     this.refreshDerived();
   }
 
@@ -86,12 +90,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   formatCurrency(value: number): string {
-    return `${value.toLocaleString('vi-VN')} VND`;
+    return `${value.toLocaleString('vi-VN')} ₫`;
   }
 
   handleLogout(): void {
     this.isLoggedIn = false;
     this.isAdmin = false;
+  }
+
+  removeUser(email: string): void {
+    this.authService.removeUser(email);
+    this.users = this.authService.getUsers();
   }
 
   private refreshDerived(): void {
@@ -118,62 +127,43 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .map(([label, count]) => ({ label, count }))
       .sort((a, b) => b.count - a.count);
 
-    this.topProducts = [...this.products]
-      .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)
-      .slice(0, 5);
-
     const avgRating = total ? ratingSum / total : 0;
     const avgPrice = total ? totalPrice / total : 0;
-    const bestCategory = this.categoryStats.at(0)?.label ?? 'Dang cap nhat';
-
-    this.trendData = this.trendBase.map((item, idx, arr) => {
-      if (idx === arr.length - 1) {
-        return { ...item, value: item.value + total * 25 };
-      }
-      return item;
-    });
 
     this.statCards = [
-      {
-        label: 'Tong san pham',
-        value: total.toString(),
-        desc: `${hotCount} dang gan nhan Hot`,
-        accent: 'indigo',
-      },
-      {
-        label: 'Danh muc',
-        value: categoryCounts.size.toString(),
-        desc: `Nhom dan dau: ${bestCategory}`,
-        accent: 'teal',
-      },
-      {
-        label: 'Giam gia',
-        value: discounted.toString(),
-        desc: 'Co khuyen mai dang hoat dong',
-        accent: 'orange',
-      },
-      {
-        label: 'Diem TB',
-        value: avgRating.toFixed(1),
-        desc: 'Tren toan bo dau sach',
-        accent: 'slate',
-      },
+      { label: 'Tổng sản phẩm', value: this.formatNumber(total), desc: 'Danh mục đang bán', accent: 'indigo' },
+      { label: 'Sản phẩm giảm giá', value: this.formatNumber(discounted), desc: 'Trên toàn bộ đầu sách', accent: 'orange' },
+      { label: 'Giá trung bình', value: this.formatCurrency(Math.round(avgPrice)), desc: 'Ước tính', accent: 'teal' },
+      { label: 'Lượt đánh giá cao nhất', value: bestSeller ? bestSeller.title : 'Chưa có dữ liệu', desc: 'Top reviews', accent: 'slate' },
     ];
+
+    this.trendData = this.trendBase.map((p, idx) =>
+      idx === this.trendBase.length - 1 ? { ...p, value: total * 12 } : p,
+    );
+
+    this.topProducts = [...this.products].sort((a, b) => b.reviews - a.reviews).slice(0, 4);
 
     this.insights = [
       {
-        title: 'Gia trung binh',
-        detail: avgPrice ? `${this.formatCurrency(Math.round(avgPrice))}/sach` : 'Dang cap nhat',
+        title: 'Hot products',
+        detail: `${hotCount} đang gán nhãn Hot`,
         tone: 'good',
       },
       {
-        title: 'San pham giam gia',
-        detail: `${discounted} dau sach dang duoi gia goc`,
+        title: 'Giảm giá',
+        detail: 'Trên toàn bộ đầu sách',
       },
       {
-        title: 'Luot danh gia cao nhat',
-        detail: bestSeller ? `${bestSeller.title} (${this.formatNumber(bestSeller.reviews)} reviews)` : 'Chua co du lieu',
-        tone: 'warn',
+        title: 'Giá trung bình',
+        detail: avgPrice ? `${this.formatCurrency(Math.round(avgPrice))}/sách` : 'Đang cập nhật',
+      },
+      {
+        title: 'Sản phẩm giảm giá',
+        detail: `${discounted} đầu sách đang dưới giá gốc`,
+      },
+      {
+        title: 'Lượt đánh giá cao nhất',
+        detail: bestSeller ? `${bestSeller.title} (${this.formatNumber(bestSeller.reviews)} đánh giá)` : 'Chưa có dữ liệu',
       },
     ];
 

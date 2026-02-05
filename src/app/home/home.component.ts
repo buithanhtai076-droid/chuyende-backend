@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import type { Book } from '../data/books';
 import { ProductService } from '../data/product.service';
 import { CartService } from '../data/cart.service';
 import { NavbarComponent } from '../shared/navbar/navbar.component';
+import { FooterComponent } from '../shared/footer/footer.component';
 
 type Slide = {
   title: string;
@@ -21,134 +22,138 @@ type Slide = {
   standalone: true,
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  imports: [FormsModule, CommonModule, RouterLink, NavbarComponent],
+  imports: [FormsModule, CommonModule, NavbarComponent, FooterComponent],
 })
 export class HomeComponent implements OnInit, OnDestroy {
-  constructor(private productService: ProductService, private cartService: CartService) {}
+  constructor(
+    private productService: ProductService,
+    private cartService: CartService,
+    private router: Router,
+  ) {}
 
   search = '';
-  selectedCategory = 'Tat ca';
+  selectedCategory = 'Tất cả';
   isLoggedIn = false;
   isAdmin = false;
 
   cartCount = 0;
   cartItems: Book[] = [];
 
-  categories: string[] = ['Tat ca'];
+  categories: string[] = ['Tất cả'];
 
   slides: Slide[] = [
     {
-      title: 'Uu dai dac biet',
-      subtitle: 'Giam gia den 40% cho cac dau sach yeu thich',
-      btnPrimary: 'Kham pha ngay',
-      btnSecondary: 'Xem uu dai',
-      image: 'assets/banner/banner1.jpg',
+      title: 'Ưu đãi đặc biệt',
+      subtitle: 'Giảm giá đến 40% cho các đầu sách yêu thích',
+      btnPrimary: 'Khám phá ngay',
+      btnSecondary: 'Xem ưu đãi',
+      image: 'images/carousel1.jpg',
     },
     {
-      title: 'Sach moi moi tuan',
-      subtitle: 'Cap nhat hang tram dau sach moi nhat',
-      btnPrimary: 'Xem sach moi',
-      btnSecondary: 'Danh muc',
-      image: 'assets/banner/banner2.jpg',
+      title: 'Sách mới mỗi tuần',
+      subtitle: 'Cập nhật hàng trăm đầu sách mới nhất',
+      btnPrimary: 'Xem sách mới',
+      btnSecondary: 'Danh mục',
+      image: 'images/carousel2.jpg',
     },
     {
-      title: 'Giao hang nhanh',
-      subtitle: 'Nhan sach trong 24h tai TP.HCM & Ha Noi',
+      title: 'Giao hàng nhanh',
+      subtitle: 'Nhận sách trong 24h tại TP.HCM & Hà Nội',
       btnPrimary: 'Mua ngay',
-      btnSecondary: 'Chi tiet',
-      image: 'assets/banner/banner3.jpg',
+      btnSecondary: 'Chi tiết',
+      image: 'images/carousel3.jpg',
     },
   ];
 
   currentSlide = 0;
-  private slideInterval?: ReturnType<typeof setInterval>;
+
+  products: Book[] = [];
+
   private sub?: Subscription;
   private cartSub?: Subscription;
-
-  books: Book[] = [];
-
-  get filteredBooks(): Book[] {
-    const keyword = this.search.trim().toLowerCase();
-
-    return this.books
-      .filter((b) => this.selectedCategory === 'Tat ca' || b.category === this.selectedCategory)
-      .filter(
-        (b) =>
-          !keyword ||
-          b.title.toLowerCase().includes(keyword) ||
-          b.author.toLowerCase().includes(keyword),
-      )
-      .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
-  }
 
   ngOnInit(): void {
     this.isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
     this.isAdmin = localStorage.getItem('role') === 'admin';
-    this.sub = this.productService.products$.subscribe((list) => {
-      this.books = list;
-      const cats = Array.from(new Set(list.map((b) => b.category)));
-      this.categories = ['Tat ca', ...cats];
+
+    this.sub = this.productService.products$.subscribe((books) => {
+      this.products = books;
+      const cats = Array.from(new Set(books.map((b) => b.category)));
+      this.categories = ['Tất cả', ...cats];
       if (!this.categories.includes(this.selectedCategory)) {
-        this.selectedCategory = 'Tat ca';
+        this.selectedCategory = 'Tất cả';
       }
     });
-    this.cartSub = this.cartService.items$.subscribe(
-      (items) => (this.cartCount = items.reduce((sum, it) => sum + it.qty, 0)),
-    );
-    this.startAutoSlide();
+
+    this.cartSub = this.cartService.items$.subscribe((items) => {
+      this.cartItems = items;
+      this.cartCount = items.reduce((sum, it) => sum + it.qty, 0);
+    });
+
+    this.autoSlide();
   }
 
   ngOnDestroy(): void {
-    this.stopAutoSlide();
     this.sub?.unsubscribe();
     this.cartSub?.unsubscribe();
   }
 
-  startAutoSlide(): void {
-    this.slideInterval = setInterval(() => this.nextSlide(), 4000);
+  get filteredBooks(): Book[] {
+    const keyword = this.search.trim().toLowerCase();
+    return this.products
+      .filter((b) => this.selectedCategory === 'Tất cả' || b.category === this.selectedCategory)
+      .filter((b) => !keyword || b.title.toLowerCase().includes(keyword) || b.author.toLowerCase().includes(keyword));
   }
 
-  stopAutoSlide(): void {
-    if (this.slideInterval) clearInterval(this.slideInterval);
-  }
-
-  nextSlide(): void {
-    this.currentSlide = (this.currentSlide + 1) % this.slides.length;
-  }
-
-  prevSlide(): void {
-    this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
-  }
-
-  goToSlide(index: number): void {
+  goToSlide(index: number) {
     this.currentSlide = index;
   }
 
-  toggleFavorite(book: Book, event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    book.favorite = !book.favorite;
+  nextSlide() {
+    this.currentSlide = (this.currentSlide + 1) % this.slides.length;
   }
 
-  addToCart(book: Book): void {
+  prevSlide() {
+    this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
+  }
+
+  autoSlide() {
+    setInterval(() => this.nextSlide(), 5000);
+  }
+
+  addToCart(book: Book) {
     this.cartService.add(book);
   }
 
-  formatVND(value: number): string {
-    return value.toLocaleString('vi-VN') + ' VND';
-  }
-
-  getStars(rating: number): string {
-    return '*'.repeat(Math.floor(rating));
-  }
-
-  calculateDiscount(price: number, oldPrice?: number): number {
-    if (!oldPrice) return 0;
-    return Math.round(((oldPrice - price) / oldPrice) * 100);
+  goToDetail(id: number): void {
+    this.router.navigate(['/products', id]);
   }
 
   handleLogout(): void {
     this.isLoggedIn = false;
     this.isAdmin = false;
+  }
+
+  formatVND(value: number): string {
+    return value.toLocaleString('vi-VN') + ' ₫';
+  }
+
+  calculateDiscount(price: number, oldPrice?: number): number {
+    if (!oldPrice || oldPrice === 0) return 0;
+    return Math.round(((oldPrice - price) / oldPrice) * 100);
+  }
+
+  toggleFavorite(book: Book, event?: Event): void {
+    event?.stopPropagation();
+    this.products = this.products.map((p) =>
+      p.id === book.id ? { ...p, favorite: !p.favorite } : p,
+    );
+  }
+
+  getStars(rating: number): string {
+    const fullStars = Math.floor(rating);
+    const hasHalf = rating - fullStars >= 0.5;
+    const emptyStars = 5 - fullStars - (hasHalf ? 1 : 0);
+    return '★'.repeat(fullStars) + (hasHalf ? '½' : '') + '☆'.repeat(Math.max(0, emptyStars));
   }
 }

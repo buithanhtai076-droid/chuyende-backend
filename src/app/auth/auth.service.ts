@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
-type Role = 'admin' | 'user';
-type StoredUser = {
+export type Role = 'admin' | 'user';
+export type StoredUser = {
   email: string;
   password: string;
   fullName?: string;
@@ -29,6 +29,24 @@ export class AuthService {
 
   isAdmin(): boolean {
     return localStorage.getItem(this.roleKey) === 'admin';
+  }
+
+  getUsers(): StoredUser[] {
+    return this.loadUsers();
+  }
+
+  removeUser(email: string): void {
+    const normalizedEmail = email.trim().toLowerCase();
+    const users = this.loadUsers().filter((u) => u.email !== normalizedEmail);
+    localStorage.setItem(this.usersKey, JSON.stringify(users));
+  }
+
+  register(email: string, password: string, fullName?: string): void {
+    this.registerUser({
+      email: email.trim(),
+      password: password.trim(),
+      fullName: fullName?.trim(),
+    });
   }
 
   registerUser(user: StoredUser): void {

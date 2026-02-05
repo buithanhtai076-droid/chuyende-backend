@@ -496,3 +496,5 @@
     align-items: flex-start;
   }
 }
+
+.users-card{display:flex;flex-direction:column;gap:12px}.users-table{border:1px solid #eceff4;border-radius:12px;overflow:hidden}.users-head,.user-row{display:grid;grid-template-columns:1.5fr 1.5fr 0.4fr;align-items:center;padding:10px 14px;font-size:14px}.users-head{background:#f7f9fc;font-weight:600}.user-row:nth-child(even){background:#fafbff}.user-name{font-weight:600}.user-email{color:#4b5563}.empty-row{padding:12px 14px;color:#6b7280}.danger-link{color:#d14343;background:transparent;border:none;cursor:pointer;font-weight:600;padding:6px 10px;border-radius:8px}.danger-link:hover{background:rgba(209,67,67,0.08)}
